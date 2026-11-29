@@ -27,15 +27,15 @@ Pyra runs two independent jobs from its logged-in macOS session. At **18:00** it
 
 | Job | LaunchAgent | T5 repository | B2 prefix | Alert deadline |
 | --- | --- | --- | --- | --- |
-| Brighid B2 | `local.brighid-backup-b2` | — | `restic/brighid/` | 04:00 (shared) |
-| Brighid T5 | `local.brighid-backup` | `/Volumes/T5/Restic/Brighid` | — | 04:00 (shared) |
+| Brighid B2 | `local.brighid-backup-b2` | — | `restic/brighid/` | 03:00 |
+| Brighid T5 | `local.brighid-backup` | `/Volumes/T5/Restic/Brighid` | — | 04:00 |
 | Pi | `local.rpi-backup` | `/Volumes/T5/Restic/rpi` | `restic/rpi/` | 07:00 |
 | Pyra B2 | `local.pyra-backup` | — | `restic/pyra/` | — |
 | Pyra T5 | `local.pyra-backup-t5` | `/Volumes/T5/Restic/Pyra` | — | — |
 
 The three encrypted restic repositories share the private B2 bucket `tombell-restic-backups` at `s3.eu-central-003.backblazeb2.com`. Each Brighid and Pyra job applies retention to its own repository after a successful backup. The Pi job applies retention to both repositories after the B2 copy succeeds. Each source keeps every snapshot within 14 days of its newest snapshot, plus its 8 most recent weekly and 12 most recent monthly restore points.
 
-All three B2 prefixes delete hidden object versions after 30 days. Keep **Days Till Hide** blank so live restic objects do not expire based on upload age. Brighid’s two jobs share one check on the self-hosted Pigeon instance at `pigeon.builds.observer`. `~/.config/brighid-backup/healthchecks-url` stores its ping URL, and failures go to the same URL with `/fail` appended. Either job can report failure. A success ping requires both jobs to succeed on the same local date. The Pi has its own Healthchecks.io check for failures and missed runs. The checks receive only the status. Pyra reports through its local launchd status and logs.
+All three B2 prefixes delete hidden object versions after 30 days. Keep **Days Till Hide** blank so live restic objects do not expire based on upload age. Each Brighid and Pi job reports to its own check on the self-hosted Pigeon instance at `pigeon.builds.observer`: Brighid B2 at 02:00 (`~/.config/brighid-backup/b2/healthchecks-url`), Brighid T5 at 03:00 (`~/.config/brighid-backup/healthchecks-url`), and Pi at 06:00 (`~/.config/rpi-backup/healthchecks-url`). Each job pings `/start` when it begins so Pigeon records its duration, then pings the URL on success or `/fail` on failure. A failed start ping does not stop the backup. The Pi check covers both its T5 backup and B2 copy. The checks receive only the status, never job output. Pyra reports through its local launchd status and logs.
 
 ## Inspect or run
 
@@ -61,7 +61,7 @@ end
 ~/.local/bin/pyra-backup --t5 snapshots
 ```
 
-To test an idle job, run `launchctl kickstart` with its service target from above. Verify the last exit code, new snapshots, and retention log. For Brighid, verify fresh snapshots in each destination and confirm that Pigeon accepted the result after both jobs completed. For the Pi, also verify the B2 copy and Healthchecks result. If the Pi job reports a stale Teleporter export, check `systemctl status rpi-pihole-export.timer` and `journalctl -u rpi-pihole-export.service` on the Pi.
+To test an idle job, run `launchctl kickstart` with its service target from above. Verify the last exit code, new snapshots, and retention log. For Brighid, verify fresh snapshots in each destination and confirm in each job log that Pigeon accepted its start and result. For the Pi, also verify the B2 copy. If the Pi job reports a stale Teleporter export, check `systemctl status rpi-pihole-export.timer` and `journalctl -u rpi-pihole-export.service` on the Pi.
 
 ## Recover on another machine
 
