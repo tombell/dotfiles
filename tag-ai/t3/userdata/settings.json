@@ -130,12 +130,22 @@
   "providerInstances": {
     "antigravity": {
       "driver": "antigravity",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "cursor": {
       "driver": "cursor",
       "displayName": "Cursor",
-      "enabled": true
+      "enabled": false,
+      "usageAccess": "allowed"
+    },
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "usageAccess": "allowed"
+    },
+    "codex": {
+      "driver": "codex",
+      "usageAccess": "allowed"
     }
   }
 }
