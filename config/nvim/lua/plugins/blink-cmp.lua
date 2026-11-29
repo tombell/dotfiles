@@ -9,6 +9,11 @@ return {
           ["<Tab>"] = { "select_next", "fallback" },
           ["<S-Tab>"] = { "select_prev", "fallback" },
         },
+        completion = {
+          list = {
+            selection = { preselect = false },
+          },
+        },
         sources = {
           default = { "lazydev", "lsp", "buffer", "snippets", "path" },
           providers = {
