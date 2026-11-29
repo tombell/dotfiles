@@ -35,7 +35,7 @@ Pyra runs two independent jobs from its logged-in macOS session. At **18:00** it
 
 The three encrypted restic repositories share the private B2 bucket `tombell-restic-backups` at `s3.eu-central-003.backblazeb2.com`. Each Brighid and Pyra job applies retention to its own repository after a successful backup. The Pi job applies retention to both repositories after the B2 copy succeeds. Each source keeps every snapshot within 14 days of its newest snapshot, plus its 8 most recent weekly and 12 most recent monthly restore points.
 
-All three B2 prefixes delete hidden object versions after 30 days. Keep **Days Till Hide** blank so live restic objects do not expire based on upload age. Brighid’s two jobs share one Healthchecks.io email check. Either job can report failure. A success ping requires both jobs to succeed on the same local date. The Pi has its own check for failures and missed runs. The checks receive only the status. Pyra reports through its local launchd status and logs.
+All three B2 prefixes delete hidden object versions after 30 days. Keep **Days Till Hide** blank so live restic objects do not expire based on upload age. Brighid’s two jobs share one check on the self-hosted Pigeon instance at `pigeon.builds.observer`. `~/.config/brighid-backup/healthchecks-url` stores its ping URL, and failures go to the same URL with `/fail` appended. Either job can report failure. A success ping requires both jobs to succeed on the same local date. The Pi has its own Healthchecks.io check for failures and missed runs. The checks receive only the status. Pyra reports through its local launchd status and logs.
 
 ## Inspect or run
 
@@ -61,7 +61,7 @@ end
 ~/.local/bin/pyra-backup --t5 snapshots
 ```
 
-To test an idle job, run `launchctl kickstart` with its service target from above. Verify the last exit code, new snapshots, and retention log. For Brighid, verify fresh snapshots in each destination and confirm that Healthchecks accepted the result after both jobs completed. For the Pi, also verify the B2 copy and Healthchecks result. If the Pi job reports a stale Teleporter export, check `systemctl status rpi-pihole-export.timer` and `journalctl -u rpi-pihole-export.service` on the Pi.
+To test an idle job, run `launchctl kickstart` with its service target from above. Verify the last exit code, new snapshots, and retention log. For Brighid, verify fresh snapshots in each destination and confirm that Pigeon accepted the result after both jobs completed. For the Pi, also verify the B2 copy and Healthchecks result. If the Pi job reports a stale Teleporter export, check `systemctl status rpi-pihole-export.timer` and `journalctl -u rpi-pihole-export.service` on the Pi.
 
 ## Recover on another machine
 
