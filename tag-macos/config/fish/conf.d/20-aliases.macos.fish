@@ -1,6 +1,6 @@
 status --is-interactive; or return
 
-alias ds='find . -name ".DS_Store" -type f -delete'
+alias ds='find . -xdev -name ".DS_Store" -type f -delete'
 alias safe='xattr -r -d com.apple.quarantine'
 alias xcode='open -a Xcode'
 
