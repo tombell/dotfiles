@@ -41,16 +41,13 @@
     },
     "cursor": {
       "hiddenModels": [
-        "claude-opus-5-5",
         "claude-opus-5",
         "claude-opus-4-8",
-        "gemini-4-neon",
         "gemini-4-carbon",
         "gemini-4-hydrogen",
         "gemini-4-argon",
         "gpt-5.6-sol",
         "gpt-5.5",
-        "claude-fable-5-2",
         "claude-fable-5-1",
         "claude-fable-5",
         "gemini-3.8-flash",
@@ -85,7 +82,11 @@
         "glm-5p3-flash",
         "deepseek-v41-flash-1017",
         "grok-4.5",
-        "muse-wonder-1.0"
+        "muse-wonder-1.0",
+        "gpt-6.1-terra",
+        "gpt-6-astra",
+        "gpt-6-sol",
+        "gpt-6.1-sol"
       ],
       "modelOrder": []
     }
@@ -135,8 +136,8 @@
     },
     "cursor": {
       "driver": "cursor",
-      "displayName": "Cursor",
-      "enabled": false,
+      "displayName": "Grok Build",
+      "enabled": true,
       "usageAccess": "allowed"
     },
     "claudeAgent": {
