@@ -20,6 +20,8 @@
 ## Delivery
 
 - Keep commits focused and independently reviewable.
+- Prefer linear history: logical commits per concern, rebase onto `main` (no merge commits), and rebase-merge PRs.
+- When asked to "ship" or "land" a change, commit logically, push, open a PR (with repo labels if used), and rebase-merge once CI passes unless told to stop before merging.
 - After pushing, verify the remote refs and report the working-copy status.
 
 ## Communication
@@ -30,5 +32,5 @@
 
 ## Source control
 
-- Use `jj` if `.jj` directory exists
-- Avoid using conventional commit style commit messages, unless the project already uses that style.
+- Use `jj` if `.jj` directory exists.
+- Use plain sentence-case for both commit messages and PR titles; avoid conventional commit prefixes (`feat:`, `fix:`, `chore:`) unless the project already uses that style.
