@@ -125,9 +125,11 @@
     ]
   },
   "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
   "enableAgentDeviceAccess": true,
   "enableDeviceSupport": true,
   "deviceOnboardingCompleted": true,
+  "githubStarPromptDismissed": true,
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
   "linkedEnvironmentsEnabled": true,
