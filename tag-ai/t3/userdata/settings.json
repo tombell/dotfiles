@@ -154,6 +154,7 @@
     },
     "codex": {
       "driver": "codex",
+      "enabled": false,
       "usageAccess": "allowed"
     }
   }
