@@ -103,26 +103,18 @@
     "logsAfterDays": 5
   },
   "defaultModelSelection": {
-    "instanceId": "claudeAgent",
-    "model": "claude-opus-5-5"
-  },
-  "fallbackModelSelection": {
-    "instanceId": "codex",
-    "model": "gpt-6.2-sol",
+    "instanceId": "antigravity",
+    "model": "gemini-4-neon",
     "options": [
       {
-        "id": "reasoningEffort",
+        "id": "thought_level",
         "value": "medium"
-      },
-      {
-        "id": "serviceTier",
-        "value": "default"
-      },
-      {
-        "id": "cyberAccessProgram",
-        "value": "standard"
       }
     ]
+  },
+  "fallbackModelSelection": {
+    "instanceId": "claudeAgent",
+    "model": "claude-opus-5-5"
   },
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
@@ -139,6 +131,14 @@
   "providerInstances": {
     "antigravity": {
       "driver": "antigravity",
+      "environment": [
+        {
+          "name": "AGY_CLI_FORCE_FILE_TOKEN_STORAGE",
+          "value": "",
+          "sensitive": true,
+          "valueRedacted": true
+        }
+      ],
       "enabled": true,
       "usageAccess": "allowed"
     },
