@@ -2,97 +2,27 @@
   "providerModelPreferences": {
     "claudeAgent": {
       "hiddenModels": [
+        "claude-fable-5",
+        "claude-fable-5-1",
+        "claude-fable-5-2",
         "claude-haiku-4-5",
-        "claude-sonnet-4-6",
         "claude-opus-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
         "claude-opus-4-8",
         "claude-opus-5",
-        "claude-fable-5",
-        "claude-sonnet-5",
-        "claude-fable-5-1",
-        "claude-fable-5-2"
-      ],
-      "modelOrder": []
-    },
-    "codex": {
-      "hiddenModels": [
-        "gpt-5.6-sol",
-        "gpt-6-sol",
-        "gpt-5.6-terra",
-        "gpt-5.6-luna",
-        "gpt-6.1-terra",
-        "gpt-6.1-sol",
-        "gpt-6-astra",
-        "gpt-6-luna"
+        "claude-sonnet-4-6",
+        "claude-sonnet-5"
       ],
       "modelOrder": []
     },
     "antigravity": {
       "hiddenModels": [
         "gemini-3.8-flash",
-        "gpt-oss-120b-medium",
         "gemini-4-argon",
         "gemini-4-hydrogen",
-        "gemini-pro-orchestrator-argon"
-      ],
-      "modelOrder": []
-    },
-    "cursor": {
-      "hiddenModels": [
-        "claude-opus-5",
-        "claude-opus-4-8",
-        "gemini-4-carbon",
-        "gemini-4-hydrogen",
-        "gemini-4-argon",
-        "gpt-5.6-sol",
-        "gpt-5.5",
-        "claude-fable-5-1",
-        "claude-fable-5",
-        "gemini-3.8-flash",
-        "muse-spark-1.3",
-        "gpt-5.6-terra",
-        "claude-sonnet-5-5",
-        "claude-sonnet-5",
-        "claude-sonnet-4-6",
-        "gpt-5.3-codex",
-        "claude-opus-4-7",
-        "gpt-5.4",
-        "claude-opus-4-6",
-        "claude-opus-4-5",
-        "gpt-5.2",
-        "gpt-5.6-luna",
-        "gemini-3.1-pro",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano",
-        "claude-haiku-5-5",
-        "claude-haiku-4-5",
-        "claude-sonnet-4-5",
-        "gpt-5.1",
-        "gemini-3-flash",
-        "gemini-3.5-flash",
-        "claude-sonnet-4",
-        "gpt-5-mini",
-        "gemini-2.5-flash",
-        "kimi-k3",
-        "kimi-k2.7-code",
-        "glm-5.2",
-        "glm-5p3",
-        "glm-5p3-flash",
-        "deepseek-v41-flash-1017",
-        "grok-4.5",
-        "muse-wonder-1.0",
-        "gpt-6.1-terra",
-        "gpt-6-astra",
-        "gpt-6-sol",
-        "gpt-6.1-sol",
-        "claude-opus-5-5",
-        "gemini-4-neon",
-        "gpt-6.2-sol",
-        "claude-fable-5-2",
-        "gpt-6-luna",
-        "gpt-6.2-astra"
+        "gemini-pro-orchestrator-argon",
+        "gpt-oss-120b-medium"
       ],
       "modelOrder": []
     }
@@ -131,20 +61,6 @@
   "providerInstances": {
     "antigravity": {
       "driver": "antigravity",
-      "environment": [
-        {
-          "name": "AGY_CLI_FORCE_FILE_TOKEN_STORAGE",
-          "value": "",
-          "sensitive": true,
-          "valueRedacted": true
-        }
-      ],
-      "enabled": true,
-      "usageAccess": "allowed"
-    },
-    "cursor": {
-      "driver": "cursor",
-      "displayName": "Grok Build",
       "enabled": true,
       "usageAccess": "allowed"
     },
@@ -154,8 +70,7 @@
     },
     "codex": {
       "driver": "codex",
-      "enabled": false,
-      "usageAccess": "allowed"
+      "enabled": false
     }
   }
 }
