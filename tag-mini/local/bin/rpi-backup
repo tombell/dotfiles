@@ -2,6 +2,46 @@
 set -eu
 umask 077
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin"
+
+settings="$HOME/.config/rpi-backup"
+source_repo=/Volumes/T5/Restic/rpi
+source_password="$settings/repository-password"
+unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
+
+if [ "${1:-}" = --b2 ]; then
+  shift
+  b2="$settings/b2"
+  credentials="$HOME/.config/brighid-backup/b2"
+  if [ ! -s "$credentials/key-id" ] || [ ! -s "$credentials/application-key" ]; then
+    printf '%s\n' 'Backblaze B2 credentials have not been configured.' >&2
+    exit 1
+  fi
+
+  export AWS_ACCESS_KEY_ID="$(cat "$credentials/key-id")"
+  export AWS_SECRET_ACCESS_KEY="$(cat "$credentials/application-key")"
+  export RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/tombell-restic-backups/restic/rpi
+  export RESTIC_PASSWORD_FILE="$b2/repository-password"
+
+  case "${1:-copy}" in
+    init|copy)
+      if ! "$HOME/.local/bin/backup-t5-ready" || [ ! -f "$source_repo/config" ]; then
+        printf '%s\n' 'The expected T5 source repository is unavailable.' >&2
+        exit 1
+      fi
+      if [ "${1:-copy}" = init ]; then
+        if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
+          openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
+        fi
+        exec restic init --from-repo "$source_repo" --from-password-file "$source_password" --copy-chunker-params
+      fi
+      exec restic copy --from-repo "$source_repo" --from-password-file "$source_password"
+      ;;
+    *)
+      exec restic "$@"
+      ;;
+  esac
+fi
+
 if [ "$#" -eq 0 ]; then
   report_backup_result() {
     status=$?
@@ -11,14 +51,14 @@ if [ "$#" -eq 0 ]; then
     fi
     exit "$status"
   }
-  ping_url_file="$HOME/.config/rpi-backup/healthchecks-url"
+  ping_url_file="$settings/healthchecks-url"
   trap report_backup_result EXIT
   "$HOME/.local/bin/backup-healthcheck" Pi "$ping_url_file" start || true
 fi
 
 "$HOME/.local/bin/backup-t5-ready"
-export RESTIC_REPOSITORY=/Volumes/T5/Restic/rpi
-export RESTIC_PASSWORD_FILE="$HOME/.config/rpi-backup/repository-password"
+export RESTIC_REPOSITORY="$source_repo"
+export RESTIC_PASSWORD_FILE="$source_password"
 
 if [ "${1:-}" = init ]; then
   if [ -f "$RESTIC_REPOSITORY/config" ]; then
@@ -32,12 +72,12 @@ fi
 if [ "$#" -gt 0 ]; then
   exec restic "$@"
 fi
+
 restic backup --host rpi --tag services --stdin-from-command --stdin-filename rpi-services.tar -- \
   /usr/bin/ssh -4 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 \
   -o ServerAliveInterval=5 -o ServerAliveCountMax=2 pi@rpi.local '.local/bin/rpi-backup-export'
 
-offsite="$HOME/.local/bin/rpi-backup-b2"
-"$offsite" copy
+"$0" --b2 copy
 
 retain() {
   "$@" forget --group-by host,paths,tags --tag services \
@@ -46,4 +86,4 @@ retain() {
 
 printf '%s\n' 'Applying retention to the Pi T5 and B2 repositories'
 retain restic
-retain "$offsite"
+retain "$0" --b2
