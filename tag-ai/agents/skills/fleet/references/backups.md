@@ -53,9 +53,11 @@ Run these on Brighid directly or through `fleet-exec.sh brighid`.
 for job in brighid-backup brighid-backup-b2 rpi-backup
     launchctl print "gui/$(id -u)/local.$job"
     tail -n 60 ~/Library/Logs/$job/stdout.log ~/Library/Logs/$job/stderr.log
-    ~/.local/bin/$job snapshots
 end
-~/.local/bin/rpi-backup-b2 snapshots
+~/.local/bin/brighid-backup snapshots
+~/.local/bin/brighid-backup --b2 snapshots
+~/.local/bin/rpi-backup snapshots
+~/.local/bin/rpi-backup --b2 snapshots
 ```
 
 Run these on Pyra.

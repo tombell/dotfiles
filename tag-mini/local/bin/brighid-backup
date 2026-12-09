@@ -37,10 +37,10 @@ settings="$HOME/.config/brighid-backup"
 
 run_backups() {
   result=0
-  "$@" backup --tag hem-web --stdin-from-command --stdin-filename hem.sqlite -- "$0" capture-hem || result=1
-  "$@" backup --tag code --one-file-system --exclude-file "$HOME/.config/restic/excludes" "$HOME/Code" || result=1
+  restic backup --tag hem-web --stdin-from-command --stdin-filename hem.sqlite -- "$0" capture-hem || result=1
+  restic backup --tag code --one-file-system --exclude-file "$HOME/.config/restic/excludes" "$HOME/Code" || result=1
   if [ "$result" -eq 0 ]; then
-    "$@" forget --group-by host,paths,tags --tag hem-web --tag code \
+    restic forget --group-by host,paths,tags --tag hem-web --tag code \
       --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune || result=1
   fi
   return "$result"
@@ -62,40 +62,54 @@ report_backup_result() {
   exit "$status"
 }
 
+unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
+
 if [ "${1:-}" = --b2 ]; then
-  monitor_backup b2 "$settings/b2/healthchecks-url"
-  run_backups "$HOME/.local/bin/brighid-backup-b2"
-  exit
-fi
-
-if [ "$#" -eq 0 ]; then
-  monitor_backup t5 "$settings/healthchecks-url"
-fi
-
-repository=/Volumes/T5/Restic/Brighid
-"$HOME/.local/bin/backup-t5-ready"
-
-export RESTIC_REPOSITORY="$repository"
-export RESTIC_PASSWORD_FILE="$settings/repository-password"
-
-if [ "${1:-}" = init ]; then
-  mkdir -p "$repository"
-  if [ ! -f "$repository/config" ]; then
-    if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
-      openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
-    fi
-    exec restic init
+  shift
+  if [ "$#" -eq 0 ]; then
+    monitor_backup b2 "$settings/b2/healthchecks-url"
   fi
-  exec restic snapshots
-fi
 
-if [ ! -f "$repository/config" ]; then
-  printf '%s\n' "The restic repository is unavailable at $repository." >&2
-  exit 1
+  b2="$settings/b2"
+  if [ ! -s "$b2/key-id" ] || [ ! -s "$b2/application-key" ]; then
+    printf '%s\n' 'Backblaze B2 credentials have not been configured.' >&2
+    exit 1
+  fi
+
+  export AWS_ACCESS_KEY_ID="$(cat "$b2/key-id")"
+  export AWS_SECRET_ACCESS_KEY="$(cat "$b2/application-key")"
+  export RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/tombell-restic-backups/restic/brighid
+  export RESTIC_PASSWORD_FILE="$b2/repository-password"
+else
+  if [ "$#" -eq 0 ]; then
+    monitor_backup t5 "$settings/healthchecks-url"
+  fi
+
+  repository=/Volumes/T5/Restic/Brighid
+  "$HOME/.local/bin/backup-t5-ready"
+
+  export RESTIC_REPOSITORY="$repository"
+  export RESTIC_PASSWORD_FILE="$settings/repository-password"
+
+  if [ "${1:-}" = init ]; then
+    mkdir -p "$repository"
+    if [ ! -f "$repository/config" ]; then
+      if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
+        openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
+      fi
+      exec restic init
+    fi
+    exec restic snapshots
+  fi
+
+  if [ ! -f "$repository/config" ]; then
+    printf '%s\n' "The restic repository is unavailable at $repository." >&2
+    exit 1
+  fi
 fi
 
 if [ "$#" -gt 0 ]; then
   exec restic "$@"
 fi
 
-run_backups restic
+run_backups
