@@ -4,21 +4,25 @@ umask 077
 settings="$HOME/.config/pyra-backup"
 unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
 
-if [ "${1:-}" = "--t5" ]; then
+if [ "${1:-}" = "--b2" ]; then
   shift
-  repository_settings="$settings/t5"
-  export RESTIC_REPOSITORY=sftp:tombell@brighid.local:/Volumes/T5/Restic/Pyra
-  run_restic() {
-    /opt/homebrew/bin/restic \
-      -o 'sftp.args=-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3' "$@"
-  }
-else
+  if [ ! -s "$settings/key-id" ] || [ ! -s "$settings/application-key" ]; then
+    printf '%s\n' 'Backblaze B2 credentials have not been configured.' >&2
+    exit 1
+  fi
   repository_settings="$settings"
   export RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/tombell-restic-backups/restic/pyra
   export AWS_ACCESS_KEY_ID="$(cat "$settings/key-id")"
   export AWS_SECRET_ACCESS_KEY="$(cat "$settings/application-key")"
   run_restic() {
     /opt/homebrew/bin/restic "$@"
+  }
+else
+  repository_settings="$settings/t5"
+  export RESTIC_REPOSITORY=sftp:tombell@brighid.local:/Volumes/T5/Restic/Pyra
+  run_restic() {
+    /opt/homebrew/bin/restic \
+      -o 'sftp.args=-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3' "$@"
   }
 fi
 export RESTIC_PASSWORD_FILE="$repository_settings/repository-password"

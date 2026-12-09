@@ -68,7 +68,7 @@ for job in pyra-backup pyra-backup-t5
     tail -n 60 ~/Library/Logs/$job/stdout.log ~/Library/Logs/$job/stderr.log
 end
 ~/.local/bin/pyra-backup snapshots
-~/.local/bin/pyra-backup --t5 snapshots
+~/.local/bin/pyra-backup --b2 snapshots
 ```
 
 To test an idle job, run `launchctl kickstart` with its service target from above. Verify the last exit code, new snapshots, and retention log. For Brighid, verify fresh snapshots in each destination and confirm in each job log that Pigeon accepted its start and result. For the Pi, also verify the B2 copy. If the Pi job reports a stale Teleporter export, check `systemctl status rpi-pihole-export.timer` and `journalctl -u rpi-pihole-export.service` on the Pi.
