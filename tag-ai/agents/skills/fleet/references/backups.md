@@ -1,5 +1,11 @@
 # Fleet backups
 
+## Install
+
+The scripts live in `~/.dotfiles`: Brighid's in `tag-mini/local/bin`, Pyra's in `tag-personal/local/bin`, and the Pi's `rpi-backup-export` in `tag-rpi/local/bin`. `config/restic/excludes` in `tag-macos` is the shared exclude list. rcm links them into `~/.local/bin` and `~/.config`.
+
+After `./setup macos <host>`, run `./setup backups brighid` or `./setup backups pyra` from `~/.laptop`. It writes missing credential files under `~/.config/*-backup` from 1Password, generates and loads the LaunchAgents, and checks that every repository opens. `~/.laptop/README.md` lists the 1Password items it reads. `./setup debian rpi` installs the root-owned Teleporter export and its timer on the Pi.
+
 ## Daily jobs
 
 The Brighid and Pi backup jobs run in Brighid's logged-in macOS session. After a reboot, log in on Brighid and mount and unlock the Samsung T5 for jobs that use it. Their schedules use Europe/London.
@@ -9,7 +15,7 @@ The Brighid and Pi backup jobs run in Brighid's logged-in macOS session. After a
 Brighid backs up directly to B2 at **02:00** and directly to the T5 at **03:00**. B2 needs internet access. The T5 job needs the drive mounted and unlocked. Each job captures both sources independently:
 
 - **`hem-web`** uses SQLite's online backup API inside the running container. Restic saves the copy as `/hem.sqlite` with tag `hem-web`.
-- **`~/Code`** is saved with tag `code`, including Git history and working files. The exclude file at `~/.config/brighid-backup/code-excludes` lists `node_modules`, `.build`, `.cache`, `DerivedData`, `.next`, and `.venv`. Tracked `vendor` content is included.
+- **`~/Code`** is saved with tag `code`, including Git history and working files. The shared exclude file at `~/.config/restic/excludes` lists `node_modules`, `.build`, `.cache`, `DerivedData`, `.next`, and `.venv`. Tracked `vendor` content is included.
 
 ### Pi at 06:00
 
@@ -21,7 +27,7 @@ Brighid backs up directly to B2 at **02:00** and directly to the T5 at **03:00**
 Pyra runs two independent jobs from its logged-in macOS session. At **18:00** it backs up directly to B2 and can run away from home with internet access. At **19:00** it backs up to Brighid's T5 over SFTP. The T5 job requires `brighid.local` to be reachable, unattended SSH authentication, and the T5 to be mounted and unlocked.
 
 - The snapshot, tagged `pyra`, contains `~/Code`, `~/.dotfiles`, `~/.laptop`, and the selected app configuration listed in `~/.local/bin/pyra-backup`.
-- `~/.config/pyra-backup/excludes` lists the same generated directories as Brighid. The job skips cloud-only files. Desktop, Rekordbox, Photos, iCloud Documents, and Downloads are outside its scope.
+- It uses the same `~/.config/restic/excludes` as Brighid. The job skips cloud-only files. Desktop, Rekordbox, Photos, iCloud Documents, and Downloads are outside its scope.
 
 ## Storage, retention, and alerts
 
