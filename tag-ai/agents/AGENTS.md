@@ -13,6 +13,7 @@
 
 - Prefer tests of meaningful behavior over tests that mirror implementation.
 - Avoid trivial tests and duplicate coverage.
+- For visual, layout, loading-state, or TUI rendering changes, verify the rendered output directly (e.g., browser at desktop and mobile viewports including initial reload, or captured terminal output) before handing back, unless I reserved manual testing.
 - If I reserve manual testing, do not launch the app. Build, run automated
   checks, and provide a short manual test path.
 - Report what was verified and what still needs manual testing.
@@ -21,7 +22,8 @@
 
 - Keep commits focused and independently reviewable.
 - Prefer linear history: logical commits per concern, rebase onto `main` (no merge commits), and rebase-merge PRs.
-- When asked to "ship" or "land" a change, commit logically, push, open a PR (with repo labels if used), and rebase-merge once CI passes unless told to stop before merging.
+- Before opening a PR or landing non-trivial changes, run the `ship-check` skill (full checks, risk-based live verification, cross-model review, and verification receipt).
+- When asked to "ship" or "land" a change, run `ship-check`, commit logically, push, open a PR (with repo labels if used), and rebase-merge once CI passes unless told to stop before merging.
 - After pushing, verify the remote refs and report the working-copy status.
 
 ## Communication
