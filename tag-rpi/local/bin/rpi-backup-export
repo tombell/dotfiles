@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+from pathlib import Path
+import sys
+import tarfile
+import time
+
+teleporter = Path("/var/lib/rpi-backup/teleporter.zip")
+homebridge_dir = Path("/var/lib/homebridge/backups/instance-backups")
+archives = list(homebridge_dir.glob("homebridge-backup-*.tar.gz"))
+if not archives:
+    sys.exit("No Homebridge instance backup is available.")
+homebridge = max(archives, key=lambda path: path.stat().st_mtime)
+for label, path in (("Pi-hole Teleporter", teleporter), ("Homebridge", homebridge)):
+    if not path.is_file() or time.time() - path.stat().st_mtime > 36 * 3600:
+        sys.exit(f"No recent {label} archive is available.")
+with tarfile.open(fileobj=sys.stdout.buffer, mode="w|") as archive:
+    for path, name in (
+        (teleporter, "pihole/teleporter.zip"),
+        (homebridge, "homebridge/backup.tar.gz"),
+        (Path("/etc/fr24feed.ini"), "fr24feed/fr24feed.ini"),
+        (Path("/etc/systemd/system/fr24feed.service"), "fr24feed/fr24feed.service"),
+    ):
+        archive.add(path, arcname=name, recursive=False)

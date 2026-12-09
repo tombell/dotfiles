@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+IFS= read -r ping_url < "$HOME/.config/rpi-backup/healthchecks-url"
+suffix=
+event=result
+if [ "$1" = start ]; then
+  suffix=/start
+  event=start
+elif [ "$1" -ne 0 ]; then
+  suffix=/fail
+fi
+if http_status="$(printf 'url = "%s%s"\n' "$ping_url" "$suffix" |
+  /usr/bin/curl -q -4 --config - --request POST --silent --fail --max-time 10 \
+    --retry 2 --retry-max-time 30 --output /dev/null --write-out '%{http_code}')" &&
+  [ "$http_status" = 200 ]; then
+  printf '%s\n' "Pigeon accepted the backup $event."
+else
+  printf '%s\n' "Pigeon did not accept the backup $event." >&2
+  exit 1
+fi

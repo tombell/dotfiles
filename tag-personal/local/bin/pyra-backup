@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+umask 077
+settings="$HOME/.config/pyra-backup"
+unset RESTIC_REPOSITORY RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
+
+if [ "${1:-}" = "--t5" ]; then
+  shift
+  repository_settings="$settings/t5"
+  run_restic() {
+    /opt/homebrew/bin/restic \
+      -o 'sftp.args=-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3' "$@"
+  }
+else
+  repository_settings="$settings"
+  export AWS_ACCESS_KEY_ID="$(cat "$settings/key-id")"
+  export AWS_SECRET_ACCESS_KEY="$(cat "$settings/application-key")"
+  run_restic() {
+    /opt/homebrew/bin/restic "$@"
+  }
+fi
+export RESTIC_REPOSITORY_FILE="$repository_settings/repository"
+export RESTIC_PASSWORD_FILE="$repository_settings/repository-password"
+
+if [ "$#" -gt 0 ]; then
+  run_restic "$@"
+  exit
+fi
+
+set -- "$HOME/Code" "$HOME/.dotfiles" "$HOME/.laptop"
+for entry in bat eza fish git jj mise mpv nvim sbar skbd starship.toml swm; do
+  path="$HOME/.config/$entry"
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    set -- "$@" "$path"
+  fi
+done
+
+run_restic backup --host pyra --tag pyra --one-file-system --exclude-cloud-files \
+  --exclude-file "$settings/excludes" "$@"
+
+run_restic forget --group-by host,paths,tags --tag pyra \
+  --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune

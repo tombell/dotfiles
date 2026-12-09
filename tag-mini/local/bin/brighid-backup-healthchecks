@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+settings="$HOME/.config/brighid-backup"
+case "$1" in
+  b2) url_file="$settings/b2/healthchecks-url" ;;
+  t5) url_file="$settings/healthchecks-url" ;;
+  *)
+    printf '%s\n' "Unknown backup destination: $1" >&2
+    exit 2
+    ;;
+esac
+
+IFS= read -r ping_url < "$url_file"
+suffix=
+event=result
+if [ "$2" = start ]; then
+  suffix=/start
+  event=start
+elif [ "$2" -ne 0 ]; then
+  suffix=/fail
+fi
+if http_status="$(printf 'url = "%s%s"\n' "$ping_url" "$suffix" |
+  /usr/bin/curl -q -4 --config - --request POST --silent --fail --max-time 10 \
+    --retry 2 --retry-max-time 30 --output /dev/null --write-out '%{http_code}')" &&
+  [ "$http_status" = 200 ]; then
+  printf '%s\n' "Pigeon accepted the $1 backup $event."
+else
+  printf '%s\n' "Pigeon did not accept the $1 backup $event." >&2
+  exit 1
+fi

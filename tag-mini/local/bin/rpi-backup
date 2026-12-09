@@ -1,0 +1,52 @@
+#!/bin/sh
+set -eu
+umask 077
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin"
+if [ "$#" -eq 0 ]; then
+  report_backup_result() {
+    status=$?
+    trap - EXIT
+    if ! "$HOME/.local/bin/rpi-backup-healthchecks" "$status" && [ "$status" -eq 0 ]; then
+      status=1
+    fi
+    exit "$status"
+  }
+  trap report_backup_result EXIT
+  "$HOME/.local/bin/rpi-backup-healthchecks" start || true
+fi
+
+volume=/Volumes/T5
+if [ "$(diskutil info -plist "$volume" | plutil -extract VolumeUUID raw -)" != "927FBEA7-E1DE-4AEE-A6A1-EA702265DDCD" ]; then
+  printf '%s\n' 'The Brighid T5 backup volume is unavailable.' >&2
+  exit 1
+fi
+export RESTIC_REPOSITORY="$volume/Restic/rpi"
+export RESTIC_PASSWORD_FILE="$HOME/.config/rpi-backup/repository-password"
+
+if [ "${1:-}" = init ]; then
+  if [ -f "$RESTIC_REPOSITORY/config" ]; then
+    exec restic snapshots
+  fi
+  if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
+    openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
+  fi
+  exec restic init
+fi
+if [ "$#" -gt 0 ]; then
+  exec restic "$@"
+fi
+restic backup --host rpi --tag services --stdin-from-command --stdin-filename rpi-services.tar -- \
+  /usr/bin/ssh -4 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 \
+  -o ServerAliveInterval=5 -o ServerAliveCountMax=2 pi@rpi.local '.local/bin/rpi-backup-export'
+
+offsite="$HOME/.local/bin/rpi-backup-b2"
+"$offsite" copy
+
+retain() {
+  "$@" forget --group-by host,paths,tags --tag services \
+    --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune
+}
+
+printf '%s\n' 'Applying retention to the Pi T5 and B2 repositories'
+retain restic
+retain "$offsite"

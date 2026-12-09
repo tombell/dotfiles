@@ -1,0 +1,106 @@
+#!/bin/sh
+set -eu
+umask 077
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin"
+
+if [ "${1:-}" = capture-hem ]; then
+  exec container exec hem-web node -e '
+const fs = require("node:fs");
+const path = require("node:path");
+const { pipeline } = require("node:stream/promises");
+const Database = require("better-sqlite3");
+
+async function main() {
+  const directory = fs.mkdtempSync("/data/.hem-restic-");
+  try {
+    const target = path.join(directory, "hem.sqlite");
+    const source = new Database("/data/hem.sqlite", { readonly: true, fileMustExist: true });
+    try {
+      await source.backup(target);
+    } finally {
+      source.close();
+    }
+    await pipeline(fs.createReadStream(target), process.stdout);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
+'
+fi
+
+settings="$HOME/.config/brighid-backup"
+
+run_backups() {
+  result=0
+  "$@" backup --tag hem-web --stdin-from-command --stdin-filename hem.sqlite -- "$0" capture-hem || result=1
+  "$@" backup --tag code --one-file-system --exclude-file "$settings/code-excludes" "$HOME/Code" || result=1
+  if [ "$result" -eq 0 ]; then
+    "$@" forget --group-by host,paths,tags --tag hem-web --tag code \
+      --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune || result=1
+  fi
+  return "$result"
+}
+
+monitor_backup() {
+  destination=$1
+  trap report_backup_result EXIT
+  "$HOME/.local/bin/brighid-backup-healthchecks" "$destination" start || true
+}
+
+report_backup_result() {
+  status=$?
+  trap - EXIT
+  if ! "$HOME/.local/bin/brighid-backup-healthchecks" "$destination" "$status" && [ "$status" -eq 0 ]; then
+    status=1
+  fi
+  exit "$status"
+}
+
+if [ "${1:-}" = --b2 ]; then
+  monitor_backup b2
+  run_backups "$HOME/.local/bin/brighid-backup-b2"
+  exit
+fi
+
+if [ "$#" -eq 0 ]; then
+  monitor_backup t5
+fi
+
+volume=/Volumes/T5
+expected_uuid=927FBEA7-E1DE-4AEE-A6A1-EA702265DDCD
+repository="$volume/Restic/Brighid"
+
+if [ "$(diskutil info -plist "$volume" | plutil -extract VolumeUUID raw -)" != "$expected_uuid" ]; then
+  printf '%s\n' "The Brighid T5 backup volume is unavailable." >&2
+  exit 1
+fi
+
+export RESTIC_REPOSITORY="$repository"
+export RESTIC_PASSWORD_FILE="$settings/repository-password"
+
+if [ "${1:-}" = init ]; then
+  mkdir -p "$repository"
+  if [ ! -f "$repository/config" ]; then
+    if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
+      openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
+    fi
+    exec restic init
+  fi
+  exec restic snapshots
+fi
+
+if [ ! -f "$repository/config" ]; then
+  printf '%s\n' "The restic repository is unavailable at $repository." >&2
+  exit 1
+fi
+
+if [ "$#" -gt 0 ]; then
+  exec restic "$@"
+fi
+
+run_backups restic
