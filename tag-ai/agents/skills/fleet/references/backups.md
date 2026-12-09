@@ -6,6 +6,8 @@ The scripts live in `~/.dotfiles`: Brighid's in `tag-mini/local/bin`, Pyra's in 
 
 After `./setup macos <host>`, run `./setup backups brighid` or `./setup backups pyra` from `~/.laptop`. It writes missing credential files under `~/.config/*-backup` from 1Password, generates and loads the LaunchAgents, and checks that every repository opens. `~/.laptop/README.md` lists the 1Password items it reads. `./setup debian rpi` installs the root-owned Teleporter export and its timer on the Pi.
 
+Setup needs 1Password only for missing files. With the 1Password app's CLI integration on, approval prompts appear on that Mac's screen, which is awkward on headless Brighid. Over an interactive SSH session, leave the integration off (or set `OP_BIOMETRIC_UNLOCK_ENABLED=false`) and run `op signin | source` to enter the account password in the terminal. A fresh machine needs `op account add` once. Agents cannot sign in this way without a TTY, so ask the user to sign in. `~/.laptop/README.md` has the details.
+
 ## Daily jobs
 
 The Brighid and Pi backup jobs run in Brighid's logged-in macOS session. After a reboot, log in on Brighid and mount and unlock the Samsung T5 for jobs that use it. Their schedules use Europe/London.
