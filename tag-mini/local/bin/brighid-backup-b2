@@ -3,36 +3,16 @@ set -eu
 umask 077
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin"
 
-settings="$HOME/.config/brighid-backup"
-b2="$settings/b2"
-if [ ! -s "$b2/repository" ] || [ ! -s "$b2/key-id" ] || [ ! -s "$b2/application-key" ]; then
+b2="$HOME/.config/brighid-backup/b2"
+if [ ! -s "$b2/key-id" ] || [ ! -s "$b2/application-key" ]; then
   printf '%s\n' 'Backblaze B2 credentials have not been configured.' >&2
   exit 1
 fi
 
 export AWS_ACCESS_KEY_ID="$(cat "$b2/key-id")"
 export AWS_SECRET_ACCESS_KEY="$(cat "$b2/application-key")"
-unset RESTIC_REPOSITORY RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
-export RESTIC_REPOSITORY_FILE="$b2/repository"
+unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
+export RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/tombell-restic-backups/restic/brighid
 export RESTIC_PASSWORD_FILE="$b2/repository-password"
 
-source_repo=/Volumes/T5/Restic/Brighid
-source_password="$settings/repository-password"
-case "${1:-copy}" in
-  init|copy)
-    if [ "$(diskutil info -plist /Volumes/T5 | plutil -extract VolumeUUID raw -)" != "927FBEA7-E1DE-4AEE-A6A1-EA702265DDCD" ] || [ ! -f "$source_repo/config" ]; then
-      printf '%s\n' 'The expected T5 source repository is unavailable.' >&2
-      exit 1
-    fi
-    if [ "${1:-copy}" = init ]; then
-      if [ ! -s "$RESTIC_PASSWORD_FILE" ]; then
-        openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
-      fi
-      exec restic init --from-repo "$source_repo" --from-password-file "$source_password" --copy-chunker-params
-    fi
-    exec restic copy --from-repo "$source_repo" --from-password-file "$source_password"
-    ;;
-  *)
-    exec restic "$@"
-    ;;
-esac
+exec restic "$@"

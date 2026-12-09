@@ -38,7 +38,7 @@ settings="$HOME/.config/brighid-backup"
 run_backups() {
   result=0
   "$@" backup --tag hem-web --stdin-from-command --stdin-filename hem.sqlite -- "$0" capture-hem || result=1
-  "$@" backup --tag code --one-file-system --exclude-file "$settings/code-excludes" "$HOME/Code" || result=1
+  "$@" backup --tag code --one-file-system --exclude-file "$HOME/.config/restic/excludes" "$HOME/Code" || result=1
   if [ "$result" -eq 0 ]; then
     "$@" forget --group-by host,paths,tags --tag hem-web --tag code \
       --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune || result=1
@@ -48,37 +48,32 @@ run_backups() {
 
 monitor_backup() {
   destination=$1
+  ping_url_file=$2
   trap report_backup_result EXIT
-  "$HOME/.local/bin/brighid-backup-healthchecks" "$destination" start || true
+  "$HOME/.local/bin/backup-healthcheck" "$destination" "$ping_url_file" start || true
 }
 
 report_backup_result() {
   status=$?
   trap - EXIT
-  if ! "$HOME/.local/bin/brighid-backup-healthchecks" "$destination" "$status" && [ "$status" -eq 0 ]; then
+  if ! "$HOME/.local/bin/backup-healthcheck" "$destination" "$ping_url_file" "$status" && [ "$status" -eq 0 ]; then
     status=1
   fi
   exit "$status"
 }
 
 if [ "${1:-}" = --b2 ]; then
-  monitor_backup b2
+  monitor_backup b2 "$settings/b2/healthchecks-url"
   run_backups "$HOME/.local/bin/brighid-backup-b2"
   exit
 fi
 
 if [ "$#" -eq 0 ]; then
-  monitor_backup t5
+  monitor_backup t5 "$settings/healthchecks-url"
 fi
 
-volume=/Volumes/T5
-expected_uuid=927FBEA7-E1DE-4AEE-A6A1-EA702265DDCD
-repository="$volume/Restic/Brighid"
-
-if [ "$(diskutil info -plist "$volume" | plutil -extract VolumeUUID raw -)" != "$expected_uuid" ]; then
-  printf '%s\n' "The Brighid T5 backup volume is unavailable." >&2
-  exit 1
-fi
+repository=/Volumes/T5/Restic/Brighid
+"$HOME/.local/bin/backup-t5-ready"
 
 export RESTIC_REPOSITORY="$repository"
 export RESTIC_PASSWORD_FILE="$settings/repository-password"
