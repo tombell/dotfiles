@@ -22,7 +22,7 @@
 
 - Keep commits focused and independently reviewable.
 - Prefer linear history: logical commits per concern, rebase onto `main` (no merge commits), and rebase-merge PRs.
-- Before opening a PR or landing non-trivial changes, run the `ship-check` skill (full checks, risk-based live verification, cross-model review, and verification receipt).
+- Before opening a PR or landing non-trivial changes, run the `ship-check` skill (full checks, risk-based live verification, and verification receipt; only run cross-model review if asked).
 - When asked to "ship" or "land" a change, run `ship-check`, commit logically, push, open a PR (with repo labels if used), and rebase-merge once CI passes unless told to stop before merging.
 - After pushing, verify the remote refs and report the working-copy status.
 

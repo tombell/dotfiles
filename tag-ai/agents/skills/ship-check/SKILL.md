@@ -3,7 +3,7 @@ name: ship-check
 description: >-
   Run a pre-ship verification pass before opening a PR or landing changes:
   full automated checks, risk-based live/visual/platform verification, diff
-  sanity check, cross-model review via delegate_task for non-trivial diffs,
+  sanity check, optional cross-model review via delegate_task when requested,
   and a concise verification receipt. Use when asked to ship, land, open a PR,
   or confirm work is ready to ship, or when named ship-check.
 ---
@@ -35,9 +35,9 @@ Review `git diff` (or `jj diff`) against the base branch for:
 - Oversized modules (> ~500 lines mixing multiple concerns) that should be split cleanly.
 - Dead code, unused exports, narrating comments, or implementation-coupled/duplicate tests.
 
-## 4. Cross-model review (non-trivial changes)
+## 4. Cross-model review (only when requested)
 
-Run a fresh-context review when the diff is non-trivial (roughly > 150 changed lines, a multi-file feature/refactor, or risky auth/data/platform code). Skip for small, mechanical, or docs-only changes, or if the user opted out.
+Run a fresh-context review only if the user explicitly asks for a cross-model or code review. Do not run it on your own.
 
 1. Call `orchestrator_capabilities` (if not already called in this thread) and pick a **different** model/provider than the one that authored the code (for example, Claude Opus on high reviewing Gemini, or Gemini reviewing Claude).
 2. Launch a read-only `delegate_task` with the branch/diff context, asking specifically for:
@@ -53,5 +53,5 @@ Include a short receipt in the PR description (or final reply if no PR):
 
 - **Checks**: exact command run and result (including test count).
 - **Live verification**: what was verified in browser/terminal/VM (or why skipped).
-- **Review**: cross-model reviewer thread link (verbatim) and findings addressed, or `skipped (trivial diff)`.
+- **Review**: cross-model reviewer thread link (verbatim) and findings addressed (omit if not requested).
 - **Manual follow-up**: anything the user still needs to test, or `none`.
