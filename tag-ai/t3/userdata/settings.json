@@ -110,6 +110,7 @@
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
   "linkedEnvironmentsEnabled": true,
+  "threadGroupsEnabled": true,
   "promptSuggestionsEnabled": true,
   "defaultThreadEnvMode": "worktree",
   "addProjectBaseDirectory": "~/Code",
@@ -132,7 +133,8 @@
     "cursor": {
       "driver": "cursor",
       "displayName": "Grok Build",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     }
   }
 }

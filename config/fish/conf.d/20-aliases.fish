@@ -4,7 +4,7 @@ alias l 'eza -lAg' # matches ls -lAh: excludes . and ..
 alias ll 'eza -laag' # matches ls -al: includes . and ..
 alias la 'eza -A' # matches ls -A: excludes . and ..
 
-alias tree 'eza -A --tree'
+alias tree 'eza -A --tree -L2'
 
 alias .. 'cd ..'
 alias ... 'cd ../..'
