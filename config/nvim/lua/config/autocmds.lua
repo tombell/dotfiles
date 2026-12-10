@@ -8,7 +8,8 @@ vim.api.nvim_create_autocmd("BufEnter", {
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("tombell-highlight-yaml", { clear = true }),
   callback = function()
-    vim.hl.hl_op()
+    -- NOTE: uncomment when nvim 0.13 is on brew
+    -- vim.highlight.hl_op()
   end,
 })
 
