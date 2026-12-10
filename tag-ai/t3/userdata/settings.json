@@ -110,7 +110,6 @@
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
   "linkedEnvironmentsEnabled": true,
-  "threadGroupsEnabled": true,
   "promptSuggestionsEnabled": true,
   "defaultThreadEnvMode": "worktree",
   "addProjectBaseDirectory": "~/Code",
@@ -119,6 +118,14 @@
   "providerInstances": {
     "antigravity": {
       "driver": "antigravity",
+      "environment": [
+        {
+          "name": "AGY_CLI_FORCE_FILE_TOKEN_STORAGE",
+          "value": "",
+          "sensitive": true,
+          "valueRedacted": true
+        }
+      ],
       "enabled": true,
       "usageAccess": "allowed"
     },
