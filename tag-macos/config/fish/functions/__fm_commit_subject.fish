@@ -43,12 +43,12 @@ function __fm_commit_subject --description 'Draft a commit subject from a file l
     set -l instructions 'Write a commit message subject for the diff the user gives you. Rules: one line, at most 60 characters, imperative mood (Add, Fix, Update, Remove, Make), plain sentence case with only the first word capitalised unless a name needs capitals, no prefix like feat: or fix:, no trailing period. Name the specific thing that changed (the tool, setting or feature), not the file path.'
 
     set -l files (string join \n -- $stat | string collect)
-    set -l output (fm respond --no-stream --greedy --schema $schema_file -i $instructions \
+    set -l output (__fm_respond --schema $schema_file -i $instructions \
         --text "Files changed:
 $files" \
         --text "Diff:
 $diff" | string collect)
-    set -l fm_status $status
+    set -l fm_status $pipestatus[1]
     rm -f $schema_file
 
     if test $fm_status -ne 0
