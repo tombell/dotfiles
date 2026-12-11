@@ -91,6 +91,25 @@
     "logsAfterDays": 3
   },
   "defaultAutoPull": true,
+  "projectScriptOverrides": {
+    "mcp:06033912-ed8d-4fe2-a30c-6f85076d6a51": [
+      {
+        "id": "dev",
+        "name": "Dev",
+        "command": "pnpm dev",
+        "icon": "play",
+        "runOnWorktreeCreate": false,
+        "previewUrl": "http://localhost:5173"
+      },
+      {
+        "id": "build",
+        "name": "Build",
+        "command": "pnpm build",
+        "icon": "build",
+        "runOnWorktreeCreate": false
+      }
+    ]
+  },
   "defaultModelSelection": {
     "instanceId": "antigravity",
     "model": "gemini-4-neon",
@@ -101,6 +120,27 @@
       }
     ]
   },
+  "projectSettingsOverrides": {
+    "mcp:06033912-ed8d-4fe2-a30c-6f85076d6a51": {
+      "defaultProjectScripts": [
+        {
+          "id": "dev",
+          "name": "Dev",
+          "command": "pnpm dev",
+          "icon": "play",
+          "runOnWorktreeCreate": false,
+          "previewUrl": "http://localhost:5173"
+        },
+        {
+          "id": "build",
+          "name": "Build",
+          "command": "pnpm build",
+          "icon": "build",
+          "runOnWorktreeCreate": false
+        }
+      ]
+    }
+  },
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
   "enableAgentDeviceAccess": true,
@@ -109,8 +149,7 @@
   "githubStarPromptDismissed": true,
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
-  "linkedEnvironmentsEnabled": true,
-  "promptSuggestionsEnabled": true,
+  "threadGroupsEnabled": true,
   "defaultThreadEnvMode": "worktree",
   "addProjectBaseDirectory": "~/Code",
   "removeAgentCreditsOnMerge": true,
@@ -135,12 +174,13 @@
     },
     "codex": {
       "driver": "codex",
-      "enabled": false
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "cursor": {
       "driver": "cursor",
       "displayName": "Grok Build",
-      "enabled": true,
+      "enabled": false,
       "usageAccess": "allowed"
     }
   }
