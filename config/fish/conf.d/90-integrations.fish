@@ -11,3 +11,7 @@ end
 if type -q zoxide
     zoxide init fish | source
 end
+
+if type -q dragoon
+    dragoon init fish | source
+end
