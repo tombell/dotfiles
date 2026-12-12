@@ -32,8 +32,6 @@
   "githubStarPromptDismissed": true,
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
-  "threadGroupsEnabled": true,
-  "defaultThreadEnvMode": "worktree",
   "addProjectBaseDirectory": "~/Code",
   "removeAgentCreditsOnMerge": true,
   "pullRequestMergeMethod": "rebase",
