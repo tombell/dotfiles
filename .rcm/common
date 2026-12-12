@@ -1,0 +1,2 @@
+EXCLUDES="LICENSE README.md"
+SYMLINK_DIRS="agents/skills config/rex/custom_ui"

@@ -1,0 +1,5 @@
+. "$HOME/.dotfiles/.rcm/common"
+
+HOSTNAME=rpi
+TAGS=""
+EXCLUDES="${EXCLUDES} config/nvim ssh/config"

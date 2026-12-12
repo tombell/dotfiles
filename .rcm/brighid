@@ -1,0 +1,4 @@
+. "$HOME/.dotfiles/.rcm/common"
+
+HOSTNAME=brighid
+TAGS="macos ai"

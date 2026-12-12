@@ -2,7 +2,7 @@
 
 ## Install
 
-The scripts live in `~/.dotfiles`: Brighid's in `tag-mini/local/bin`, Pyra's in `tag-personal/local/bin`, and the Pi's `rpi-backup-export` in `tag-rpi/local/bin`. `config/restic/excludes` in `tag-macos` is the shared exclude list. rcm links them into `~/.local/bin` and `~/.config`.
+Each machine gets its scripts from `~/.dotfiles/host-<host>/local/bin`. Brighid runs `rpi-backup` and the Pi provides `rpi-backup-export`. `config/restic/excludes` in `tag-macos` is the shared exclude list. rcm links them into `~/.local/bin` and `~/.config`.
 
 After `./setup macos <host>`, run `./setup backups brighid` or `./setup backups pyra` from `~/.laptop`. It writes missing credential files under `~/.config/*-backup` from 1Password, generates and loads the LaunchAgents, and checks that every repository opens. `~/.laptop/README.md` lists the 1Password items it reads. `./setup debian rpi` installs the root-owned Teleporter export and its timer on the Pi.
 

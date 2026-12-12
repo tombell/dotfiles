@@ -47,20 +47,9 @@ Always inspect repo status first on each target host (`jj status` when `.jj` exi
 
 ### Sync dotfiles only
 
-Pull `~/.dotfiles`, then reapply `rcup` with the host's exact flags from `~/.laptop`:
+Update `~/.dotfiles` and verify that `~/.rcrc` points to `~/.dotfiles/.rcm/<host>` (`pyra`, `brighid` or `rpi`). On the first sync after migrating, create the link as described in `~/.dotfiles/README.md` if missing. Preserve any custom configuration.
 
-- **`pyra`:**
-  ```sh
-  rcup -d ~/.dotfiles -t macos -t personal -t ai -S agents/skills -S config/rex/custom_ui -x LICENSE -x README.md
-  ```
-- **`brighid`:**
-  ```sh
-  rcup -d ~/.dotfiles -t macos -t mini -t ai -S agents/skills -S config/rex/custom_ui -x LICENSE -x README.md
-  ```
-- **`rpi`:**
-  ```sh
-  rcup -d ~/.dotfiles -S agents/skills -S config/rex/custom_ui -x LICENSE -x README.md -K -x config/nvim -x ssh/config
-  ```
+Preview with `lsrc -F`, then run `rcup` on the Macs or `rcup -K` on the Pi to skip hooks. After moving to host directories, verify that the backup scripts in `~/.local/bin` resolve to executable files under `~/.dotfiles/host-<host>/local/bin`.
 
 ### Full `~/.laptop` setup rerun
 

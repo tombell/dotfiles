@@ -1,0 +1,3 @@
+. "$HOME/.dotfiles/.rcm/common"
+
+TAGS="linux ai"

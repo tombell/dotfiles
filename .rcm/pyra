@@ -1,0 +1,4 @@
+. "$HOME/.dotfiles/.rcm/common"
+
+HOSTNAME=pyra
+TAGS="macos personal ai"
