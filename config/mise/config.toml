@@ -5,6 +5,7 @@ node = "lts"
 oxfmt = "latest"
 oxlint = "latest"
 ruby = "4"
+shellcheck = "latest"
 shfmt = "latest"
 stylua = "latest"
 tree-sitter = "latest"
@@ -17,6 +18,3 @@ tree-sitter = "latest"
 "go:mvdan.cc/gofumpt" = "latest"
 
 "npm:@vtsls/language-server" = "latest"
-
-[settings]
-idiomatic_version_file_enable_tools = []
