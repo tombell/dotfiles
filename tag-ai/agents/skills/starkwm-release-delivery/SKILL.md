@@ -2,6 +2,7 @@
 name: starkwm-release-delivery
 license: BSD-3-Clause
 description: "Deliver swm, sbar, sborders, stags, or skbd releases when asked to bump, commit, tag, push, or publish them. Push the version tag and follow the tag-triggered release workflow. Attach Homebrew bottles by hand as a recovery or synchronize StarkWM website documentation only when asked. Also draft or update their GitHub Release notes, including notes-only requests that stop before any release action; exclude ordinary feature work."
+disable-model-invocation: true
 ---
 
 # StarkWM release delivery

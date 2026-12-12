@@ -5,6 +5,7 @@ description: >-
   dependency on a new branch, then open a PR with an old-to-new version table.
   Use when asked to update outdated dependencies, bump deps, or refresh
   packages and open a PR.
+disable-model-invocation: true
 ---
 
 # Update dependencies
