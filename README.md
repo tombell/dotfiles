@@ -1,3 +1,7 @@
+<p align="center">
+    <img src="docs/dotfiles.png" alt="dotfiles" width="600">
+</p>
+
 # dotfiles
 
 These are my dotfiles for macOS and Linux.
