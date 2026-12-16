@@ -12,6 +12,8 @@ description: >-
 
 Verify that a change is genuinely ready to ship before committing, opening a PR, or merging.
 
+**Trivial fast path:** For docs, README, copy, asset-only, or 1-line config edits, run automated checks if the repo has them, sanity-check the diff, skip live verification, and give a one-line verification summary.
+
 ## 1. Automated checks
 
 Run the repository's full check command (`pnpm check`, `bun run check`, `make lint && make test`, `hugo --gc`, etc.) and confirm it passes cleanly on the current working tree. Do not bypass hooks or ignore flaky failures—investigate or report them.

@@ -3,14 +3,20 @@ name: code-audit
 description: >-
   Audit a codebase for dead code, unused exports, unhelpful comments,
   simplification opportunities, and duplicated or implementation-coupled tests.
-  Reports a numbered list of concrete findings without editing unless asked.
-  Use when asked to audit, simplify, clean up comments, or review code and
-  tests for maintainability.
+  Reports a numbered list of concrete findings without editing unless asked to
+  fix or ship. Use when asked to audit, simplify, clean up comments, or review
+  code and tests for maintainability.
 ---
 
 # Code audit
 
-Review the codebase for concrete maintainability and simplification wins. Do not edit files unless the user explicitly asks to implement findings.
+Review the codebase for concrete maintainability and simplification wins. Stay read-only by default, unless the prompt asks to fix or ship findings directly.
+
+## Fast-path modes
+
+- **Read-only (default):** report numbered findings without editing files.
+- **Audit and fix / ship** (e.g. `"$code-audit and ship"`, `"fix low-risk findings"`): skip the ask-and-wait stop, implement the confirmed findings as one verified commit each on a branch, run `ship-check`, and open a PR (or land if `"ship"` / `"land"` was requested).
+- **Aggressive deletion** (e.g. `"aggressive"` / `"remove as much as possible while keeping 100% functionality"`): actively hunt redundant layers, wrappers, compatibility shims, unused options, and over-abstracted helpers in addition to strictly dead symbols, verifying every removal preserves 100% of observable behavior.
 
 ## Scope
 
@@ -36,4 +42,4 @@ Present a numbered list so the user can reply with `"do 1–3, one commit each"`
    - Proposed change and expected payoff.
    - Risk / verification needed (low, medium, high).
 
-End with a brief note asking which numbered items (if any) to implement, and whether to commit them individually on a branch or stack them with `gh-stack`.
+When running in read-only mode, end with a brief note asking which numbered items (if any) to implement, and whether to commit them individually on a branch or stack them with `gh-stack`.
