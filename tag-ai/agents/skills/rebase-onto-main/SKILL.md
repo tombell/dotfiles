@@ -2,9 +2,10 @@
 name: rebase-onto-main
 description: >-
   Fetch origin trunk and rebase the current branch onto it with no merge commit,
-  then resolve conflicts. Use when a PR has merge conflicts and rebase merging
-  is preferred; when asked to fetch origin/main and rebase merge main into this
-  branch; or when named rebase-onto-main / rebase onto main.
+  resolve conflicts, verify checks, and force-with-lease push PR branches by
+  default. Use when a PR has merge conflicts and rebase merging is preferred;
+  when asked to fetch origin/main and rebase merge main into this branch; or
+  when named rebase-onto-main / rebase onto main.
 ---
 
 # Rebase onto main
@@ -15,7 +16,8 @@ Update the current branch by rebasing onto the remote trunk. Never create a merg
 
 - Trunk: `main` on `origin` (`origin/main`). Use another trunk only if the user or repo default says so.
 - Method: rebase only. Never `git merge`, never `--no-ff`, never a merge commit.
-- Push: only when the user asks. Then use `--force-with-lease` (Git) or the jj equivalent. Never bare `--force`.
+- Push: on a feature branch tracking a remote PR (never `main`), run the repo's checks after a clean rebase and push with `--force-with-lease` (Git) or the jj equivalent by default, unless the user says not to push or a conflict requires user input. Never bare `--force`.
+- Landing: if asked to `"rebase and land"` / `"rebase and merge"`, also watch CI and rebase-merge the PR once checks pass.
 - Stacked PRs / `gh stack` checkout: stop and use the `gh-stack` skill instead of rebasing a single branch in place.
 
 ## Preconditions
@@ -31,7 +33,7 @@ git fetch origin
 git rebase origin/main
 ```
 
-If the branch tracks a remote and the user asked to push after a successful rebase:
+If the branch is a feature branch tracking a remote (and not told to skip pushing), run the repo's check command after a clean rebase, then push:
 
 ```sh
 git push --force-with-lease
@@ -44,7 +46,7 @@ jj git fetch
 jj rebase -d main@origin
 ```
 
-If bookmarks need moving onto the rebased tip, do that explicitly. Push only when asked (`jj git push` with the repo's usual bookmark flags). Never invent a merge-style commit.
+If bookmarks need moving onto the rebased tip, do that explicitly. On a feature bookmark tracking a remote (and not told to skip pushing), run checks and push (`jj git push` with the repo's usual bookmark flags). Never invent a merge-style commit.
 
 ## Conflicts
 
