@@ -12,7 +12,7 @@
     "options": [
       {
         "id": "reasoningEffort",
-        "value": "high"
+        "value": "low"
       },
       {
         "id": "serviceTier",
@@ -32,20 +32,45 @@
   "githubStarPromptDismissed": true,
   "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
+  "snoozePresets": [
+    {
+      "kind": "after",
+      "minutes": 60
+    },
+    {
+      "kind": "after",
+      "minutes": 180
+    },
+    {
+      "kind": "at",
+      "day": "today",
+      "time": "18:00"
+    },
+    {
+      "kind": "at",
+      "day": "tomorrow",
+      "time": "09:00"
+    },
+    {
+      "kind": "at",
+      "day": "monday",
+      "time": "09:00"
+    },
+    {
+      "kind": "after",
+      "minutes": 600
+    }
+  ],
+  "disabledAgentMcpServers": [
+    "cua_repl",
+    "node_repl"
+  ],
   "addProjectBaseDirectory": "~/Code",
   "removeAgentCreditsOnMerge": true,
   "pullRequestMergeMethod": "rebase",
   "providerInstances": {
     "antigravity": {
       "driver": "antigravity",
-      "environment": [
-        {
-          "name": "AGY_CLI_FORCE_FILE_TOKEN_STORAGE",
-          "value": "",
-          "sensitive": true,
-          "valueRedacted": true
-        }
-      ],
       "enabled": true,
       "usageAccess": "allowed"
     },
