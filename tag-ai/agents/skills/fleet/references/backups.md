@@ -26,7 +26,7 @@ Brighid backs up directly to B2 at **02:00** and directly to the T5 at **03:00**
 
 ### Pyra at 18:00 and 19:00 local time
 
-Pyra runs two independent jobs from its logged-in macOS session. At **18:00** it backs up directly to B2 and can run away from home with internet access. At **19:00** it backs up to Brighid's T5 over SFTP. The T5 job requires `brighid.local` to be reachable, unattended SSH authentication, and the T5 to be mounted and unlocked.
+Pyra runs two independent jobs from its logged-in macOS session. At **18:00** it backs up directly to B2 and can run away from home with internet access. At **19:00** it backs up to Brighid's T5 over SFTP. The T5 job tries Brighid’s Tailscale MagicDNS name first and falls back to `brighid.local` if discovery or the SSH probe fails. It requires a trusted host key for the selected name, unattended SSH authentication, and the T5 to be mounted and unlocked.
 
 - The snapshot, tagged `pyra`, contains `~/Code`, `~/.dotfiles`, `~/.laptop`, and the selected app configuration listed in `~/.local/bin/pyra-backup`.
 - It uses the same `~/.config/restic/excludes` as Brighid. The job skips cloud-only files. Desktop, Rekordbox, Photos, iCloud Documents, and Downloads are outside its scope.

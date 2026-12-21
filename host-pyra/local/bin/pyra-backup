@@ -19,7 +19,18 @@ if [ "${1:-}" = "--b2" ]; then
   }
 else
   repository_settings="$settings/t5"
-  export RESTIC_REPOSITORY=sftp:tombell@brighid.local:/Volumes/T5/Restic/Pyra
+  # launchd's default PATH omits the Tailscale CLI.
+  PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+  host=brighid.local
+  suffix=$(tailscale status --json 2>/dev/null | plutil -extract MagicDNSSuffix raw - 2>/dev/null) || suffix=
+  if [ -n "$suffix" ] && ssh -n -o BatchMode=yes -o ConnectTimeout=5 \
+      -o StrictHostKeyChecking=yes "tombell@brighid.$suffix" true; then
+    host="brighid.$suffix"
+    echo "Connecting to Brighid over Tailscale" >&2
+  else
+    echo "Tailscale unavailable, trying brighid.local" >&2
+  fi
+  export RESTIC_REPOSITORY="sftp:tombell@$host:/Volumes/T5/Restic/Pyra"
   run_restic() {
     /opt/homebrew/bin/restic \
       -o 'sftp.args=-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3' "$@"
