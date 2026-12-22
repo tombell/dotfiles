@@ -26,3 +26,8 @@ Design web, desktop, and TV UIs and landing pages that look intentionally crafte
 - **Real visual point of view**: anchor concepts in a tangible reference (hardware/CRT, editorial print, crisp utility tool, dense dashboard) rather than abstract "modern AI" styling.
 - **Restraint and stability**: consistent container dimensions across tab/item switches, zero layout shift on initial load, and clear visual hierarchy through spacing and contrast rather than extra borders or chrome.
 - **Explorations with genuine range**: when asked for mockup concepts, make each option structurally distinct (layout, density, palette, mood), not the same wireframe with different accent colors. Render visual mockups directly (e.g., via `html_preview`/`html_render` or screenshots) rather than pitching text-only descriptions.
+
+## Process
+
+- **Start from the source**: work directly from any supplied sketch, screenshot, or mockup, and list anything in it that conflicts.
+- **Do a second pass**: after the first render, do one specific critique pass for clipping, overcrowding, repetition, and weak hierarchy. Fix those, then re-render. Two passes max unless asked. If the user reserved manual testing, do not launch the app; list what they should check instead.
