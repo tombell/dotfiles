@@ -11,7 +11,7 @@ container run -d \
   --read-only \
   --cap-drop ALL \
   --tmpfs /tmp:size=64M,mode=1777 \
-  --env-file "$HOME/Code/tombell/hem-web/.env" \
+  --env-file "$HOME/Code/tombell/hem/web/.env" \
   --entrypoint /bin/sh \
   hem-web:latest \
-  -c 'umask 077; exec node src/server.ts'
+  -c 'umask 077; exec node src/server/server.ts'

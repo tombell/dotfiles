@@ -8,15 +8,15 @@ if [ "${1:-}" = capture-hem ]; then
 const fs = require("node:fs");
 const path = require("node:path");
 const { pipeline } = require("node:stream/promises");
-const Database = require("better-sqlite3");
+const { DatabaseSync, backup } = require("node:sqlite");
 
 async function main() {
   const directory = fs.mkdtempSync("/data/.hem-restic-");
   try {
     const target = path.join(directory, "hem.sqlite");
-    const source = new Database("/data/hem.sqlite", { readonly: true, fileMustExist: true });
+    const source = new DatabaseSync("/data/hem.sqlite", { readOnly: true });
     try {
-      await source.backup(target);
+      await backup(source, target);
     } finally {
       source.close();
     }
