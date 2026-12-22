@@ -15,6 +15,13 @@ return {
             },
           }
 
+          parsers.blood = {
+            install_info = {
+              url = "https://github.com/anomalyco/tree-sitter-blood",
+              queries = "queries",
+            },
+          }
+
           parsers.skbdrc = {
             install_info = {
               url = "https://github.com/starkwm/tree-sitter-skbdrc",
@@ -36,6 +43,7 @@ return {
       local ensure_installed = {
         "applescript",
         "bash",
+        "blood",
         "c",
         "cpp",
         "css",
