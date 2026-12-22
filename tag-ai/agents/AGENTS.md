@@ -14,6 +14,8 @@
 
 - Prefer tests of meaningful behavior over tests that mirror implementation.
 - Avoid trivial tests and duplicate coverage.
+- Run tests for what changed once, then the full suite once at the end. Don't re-run passing checks unless the code changed.
+- Don't benchmark unless I ask or you're making a performance claim.
 - For visual, layout, loading-state, or TUI rendering changes, verify the rendered output directly (e.g., browser at desktop and mobile viewports including initial reload, or captured terminal output) before handing back, unless I reserved manual testing.
 - If I reserve manual testing, do not launch the app. Build, run automated
   checks, and provide a short manual test path.
