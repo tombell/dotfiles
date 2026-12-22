@@ -25,12 +25,13 @@ Update outdated dependencies to the latest compatible versions without introduci
 2. Check outdated dependencies using the repo's package manager. Separate safe updates from breaking/major updates.
 3. For each dependency (or coupled group):
    - Update the manifest and lockfile.
-   - Run the project's build, typecheck, lint, and test commands.
+   - Run the typecheck and tests relevant to the update. For risky packages (frameworks, compilers, bundlers), run the full build, typecheck, lint, and test suite.
    - If validation fails, investigate: either fix a trivial compatibility tweak or revert that single update and note it as skipped.
    - Commit the update on its own.
-4. Push the branch and open a PR (apply repo labels if the repo uses them).
-5. Include a Markdown table in the PR body with columns: `Package`, `Old`, `New`, and `Notes` (plus a short list of any skipped major/failing updates).
-6. Watch CI and rebase-merge the PR once checks pass, unless the user asked to stop for review or CI fails.
+4. Run the full build, typecheck, lint, and test suite once on the final commit. If it fails, find the responsible update, then fix or revert it and re-run the suite.
+5. Push the branch and open a PR (apply repo labels if the repo uses them).
+6. Include a Markdown table in the PR body with columns: `Package`, `Old`, `New`, and `Notes` (plus a short list of any skipped major/failing updates).
+7. Watch CI and rebase-merge the PR once checks pass, unless the user asked to stop for review or CI fails.
 
 ## Report
 

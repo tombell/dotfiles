@@ -16,7 +16,7 @@ Verify that a change is genuinely ready to ship before committing, opening a PR,
 
 ## 1. Automated checks
 
-Run the repository's full check command (`pnpm check`, `bun run check`, `make lint && make test`, `hugo --gc`, etc.) and confirm it passes cleanly on the current working tree. Do not bypass hooks or ignore flaky failures—investigate or report them.
+Run the repository's full check command (`pnpm check`, `bun run check`, `make lint && make test`, `hugo --gc`, etc.) and confirm it passes cleanly on the current working tree. Do not bypass hooks or ignore flaky failures—investigate or report them. If the full check already passed on this exact working tree, cite that result instead of re-running it.
 
 ## 2. Risk-based live verification
 
@@ -47,7 +47,9 @@ Run a fresh-context review only if the user explicitly asks for a cross-model or
    - Platform or runtime assumptions not covered by tests
    - Test quality (behavior vs. implementation coupling, missing high-value cases)
    - Concrete simplification opportunities
-3. Fix valid findings yourself and re-run Step 1. If a finding is a false positive or out of scope, note why briefly.
+
+   Give the reviewer the original request and acceptance criteria. Ask it to think independently and not trust the author's claims.
+3. Verify each finding before fixing it. Fix valid findings yourself and re-run Step 1. Stop after two review rounds and report anything unresolved. If a finding is a false positive or out of scope, note why briefly.
 
 ## 5. Verification receipt
 

@@ -15,8 +15,8 @@ Review the codebase for concrete maintainability and simplification wins. Stay r
 ## Fast-path modes
 
 - **Read-only (default):** report numbered findings without editing files.
-- **Audit and fix / ship** (e.g. `"$code-audit and ship"`, `"fix low-risk findings"`): skip the ask-and-wait stop, implement the confirmed findings as one verified commit each on a branch, run `ship-check`, and open a PR (or land if `"ship"` / `"land"` was requested).
-- **Aggressive deletion** (e.g. `"aggressive"` / `"remove as much as possible while keeping 100% functionality"`): actively hunt redundant layers, wrappers, compatibility shims, unused options, and over-abstracted helpers in addition to strictly dead symbols, verifying every removal preserves 100% of observable behavior.
+- **Audit and fix / ship** (e.g. `"$code-audit and ship"`, `"fix low-risk findings"`): skip the ask-and-wait stop, implement the confirmed findings as one commit each on a branch, running targeted tests per commit and leaving the full suite to `ship-check`, run `ship-check`, and open a PR (or land if `"ship"` / `"land"` was requested).
+- **Aggressive deletion** (e.g. `"aggressive"` / `"remove as much as possible while keeping 100% functionality"`): actively hunt redundant layers, wrappers, compatibility shims, unused options, and over-abstracted helpers in addition to strictly dead symbols, verifying every removal preserves 100% of observable behavior. When implementing, record the baseline test result and line count first, then report both before and after.
 
 ## Scope
 
