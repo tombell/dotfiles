@@ -17,7 +17,7 @@ The Brighid and Pi backup jobs run in Brighid's logged-in macOS session. After a
 Brighid backs up directly to B2 at **02:00** and directly to the T5 at **03:00**. B2 needs internet access. The T5 job needs the drive mounted and unlocked. Each job captures both sources independently:
 
 - **`hem-web`** uses SQLite's online backup API inside the running container. Restic saves the copy as `/hem.sqlite` with tag `hem-web`.
-- **`~/Code`** is saved with tag `code`, including Git history and working files. Backups pass `--exclude-caches` (skipping `CACHEDIR.TAG` directories like Cargo `target/` and SwiftPM `.build/`), and the shared exclude file at `~/.config/restic/excludes` lists `node_modules`, `.build`, `.cache`, `.derivedData`, `.tools`, `DerivedData`, `.next`, `.venv`, and `dist`. Tracked `vendor` content is included.
+- **`~/Code`** is saved with tag `code`, including Git history and working files. Backups pass `--exclude-caches` (skipping `CACHEDIR.TAG` directories like Cargo `target/` and SwiftPM `.build/`), and the shared exclude file at `~/.config/restic/excludes` lists `node_modules`, `.blood`, `.build`, `.cache`, `.derivedData`, `.tools`, `DerivedData`, `.next`, `.venv`, and `dist`. Tracked `vendor` content is included.
 
 ### Pi at 06:00
 
