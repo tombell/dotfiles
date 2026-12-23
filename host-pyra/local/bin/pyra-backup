@@ -57,9 +57,9 @@ run_restic backup --host pyra --tag pyra --one-file-system --exclude-cloud-files
   --exclude-caches --exclude-file "$HOME/.config/restic/excludes" "$@"
 
 if [ "$destination" = b2 ]; then
-  run_restic forget --group-by host,paths,tags --tag pyra \
+  run_restic forget --group-by host,tags --tag pyra \
     --keep-daily 7 --prune
 else
-  run_restic forget --group-by host,paths,tags --tag pyra \
+  run_restic forget --group-by host,tags --tag pyra \
     --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune
 fi
