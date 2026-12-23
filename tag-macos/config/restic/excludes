@@ -1,6 +1,9 @@
 node_modules
 .build
 .cache
+.derivedData
+.tools
 DerivedData
 .next
 .venv
+dist

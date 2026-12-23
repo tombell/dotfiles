@@ -38,10 +38,15 @@ settings="$HOME/.config/brighid-backup"
 run_backups() {
   result=0
   restic backup --tag hem-web --stdin-from-command --stdin-filename hem.sqlite -- "$0" capture-hem || result=1
-  restic backup --tag code --one-file-system --exclude-file "$HOME/.config/restic/excludes" "$HOME/Code" || result=1
+  restic backup --tag code --one-file-system --exclude-caches --exclude-file "$HOME/.config/restic/excludes" "$HOME/Code" || result=1
   if [ "$result" -eq 0 ]; then
-    restic forget --group-by host,paths,tags --tag hem-web --tag code \
-      --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune || result=1
+    if [ "$destination" = b2 ]; then
+      restic forget --group-by host,paths,tags --tag hem-web --tag code \
+        --keep-daily 7 --prune || result=1
+    else
+      restic forget --group-by host,paths,tags --tag hem-web --tag code \
+        --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune || result=1
+    fi
   fi
   return "$result"
 }
@@ -66,6 +71,7 @@ unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
 
 if [ "${1:-}" = --b2 ]; then
   shift
+  destination=b2
   if [ "$#" -eq 0 ]; then
     monitor_backup b2 "$settings/b2/healthchecks-url"
   fi
@@ -81,6 +87,7 @@ if [ "${1:-}" = --b2 ]; then
   export RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/tombell-restic-backups/restic/brighid
   export RESTIC_PASSWORD_FILE="$b2/repository-password"
 else
+  destination=t5
   if [ "$#" -eq 0 ]; then
     monitor_backup t5 "$settings/healthchecks-url"
   fi

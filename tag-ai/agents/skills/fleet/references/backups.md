@@ -17,7 +17,7 @@ The Brighid and Pi backup jobs run in Brighid's logged-in macOS session. After a
 Brighid backs up directly to B2 at **02:00** and directly to the T5 at **03:00**. B2 needs internet access. The T5 job needs the drive mounted and unlocked. Each job captures both sources independently:
 
 - **`hem-web`** uses SQLite's online backup API inside the running container. Restic saves the copy as `/hem.sqlite` with tag `hem-web`.
-- **`~/Code`** is saved with tag `code`, including Git history and working files. The shared exclude file at `~/.config/restic/excludes` lists `node_modules`, `.build`, `.cache`, `DerivedData`, `.next`, and `.venv`. Tracked `vendor` content is included.
+- **`~/Code`** is saved with tag `code`, including Git history and working files. Backups pass `--exclude-caches` (skipping `CACHEDIR.TAG` directories like Cargo `target/` and SwiftPM `.build/`), and the shared exclude file at `~/.config/restic/excludes` lists `node_modules`, `.build`, `.cache`, `.derivedData`, `.tools`, `DerivedData`, `.next`, `.venv`, and `dist`. Tracked `vendor` content is included.
 
 ### Pi at 06:00
 
@@ -41,7 +41,7 @@ Pyra runs two independent jobs from its logged-in macOS session. At **18:00** it
 | Pyra B2 | `local.pyra-backup` | — | `restic/pyra/` | — |
 | Pyra T5 | `local.pyra-backup-t5` | `/Volumes/T5/Restic/Pyra` | — | — |
 
-The three encrypted restic repositories share the private B2 bucket `tombell-restic-backups` at `s3.eu-central-003.backblazeb2.com`. Each Brighid and Pyra job applies retention to its own repository after a successful backup. The Pi job applies retention to both repositories after the B2 copy succeeds. Each source keeps every snapshot within 14 days of its newest snapshot, plus its 8 most recent weekly and 12 most recent monthly restore points.
+The three encrypted restic repositories share the private B2 bucket `tombell-restic-backups` at `s3.eu-central-003.backblazeb2.com`. Each Brighid and Pyra job applies retention to its own repository after a successful backup. The Pi job applies retention to both repositories after the B2 copy succeeds. T5 repositories and the Pi backup keep every snapshot within 14 days of their newest snapshot, plus their 8 most recent weekly and 12 most recent monthly restore points. Brighid and Pyra B2 repositories keep their 7 most recent daily restore points (`--keep-daily 7`) to stay comfortably within the B2 free tier.
 
 All three B2 prefixes delete hidden object versions after 30 days. Keep **Days Till Hide** blank so live restic objects do not expire based on upload age. Each Brighid and Pi job reports to its own check on the self-hosted Pigeon instance at `pigeon.builds.observer`: Brighid B2 at 02:00 (`~/.config/brighid-backup/b2/healthchecks-url`), Brighid T5 at 03:00 (`~/.config/brighid-backup/healthchecks-url`), and Pi at 06:00 (`~/.config/rpi-backup/healthchecks-url`). Each job pings `/start` when it begins so Pigeon records its duration, then pings the URL on success or `/fail` on failure. A failed start ping does not stop the backup. The Pi check covers both its T5 backup and B2 copy. The checks receive only the status, never job output. Pyra reports through its local launchd status and logs.
 

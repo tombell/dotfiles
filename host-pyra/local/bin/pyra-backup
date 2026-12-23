@@ -6,6 +6,7 @@ unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
 
 if [ "${1:-}" = "--b2" ]; then
   shift
+  destination=b2
   if [ ! -s "$settings/key-id" ] || [ ! -s "$settings/application-key" ]; then
     printf '%s\n' 'Backblaze B2 credentials have not been configured.' >&2
     exit 1
@@ -18,6 +19,7 @@ if [ "${1:-}" = "--b2" ]; then
     /opt/homebrew/bin/restic "$@"
   }
 else
+  destination=t5
   repository_settings="$settings/t5"
   # launchd's default PATH omits the Tailscale CLI.
   PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -52,7 +54,12 @@ for entry in bat eza fish git jj mise mpv nvim sbar skbd starship.toml swm; do
 done
 
 run_restic backup --host pyra --tag pyra --one-file-system --exclude-cloud-files \
-  --exclude-file "$HOME/.config/restic/excludes" "$@"
+  --exclude-caches --exclude-file "$HOME/.config/restic/excludes" "$@"
 
-run_restic forget --group-by host,paths,tags --tag pyra \
-  --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune
+if [ "$destination" = b2 ]; then
+  run_restic forget --group-by host,paths,tags --tag pyra \
+    --keep-daily 7 --prune
+else
+  run_restic forget --group-by host,paths,tags --tag pyra \
+    --keep-within 14d --keep-weekly 8 --keep-monthly 12 --prune
+fi
